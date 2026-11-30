@@ -10,11 +10,6 @@ public class CosmeticEffects {
 
     private static final double VIEW_DISTANCE_SQUARED = 48 * 48;
 
-    /*
-    Partikel und Sounds werden nur an Spieler geschickt, die den Besitzer sehen können.
-    Wer Spieler versteckt hat, bekommt also auch deren Cosmetics nicht angezeigt.
-     */
-
     public static void particle(Player owner, Particle particle, Location location, int count,
                                 double offsetX, double offsetY, double offsetZ, double speed) {
         particle(owner, particle, location, count, offsetX, offsetY, offsetZ, speed, null);

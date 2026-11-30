@@ -35,7 +35,6 @@ public enum Aura implements Cosmetic {
     private static final Color MAGENTA = Color.fromRGB(255, 70, 200);
     private static final Color[] PLANETS = {Color.fromRGB(255, 120, 40), Color.fromRGB(120, 160, 255), Color.fromRGB(180, 255, 120)};
 
-    // Rechter Flügel, Spalte 0 liegt an der Wirbelsäule; der linke wird gespiegelt
     private static final String[] WING_PATTERN = {
             "   xxx",
             " xxxxxxx",

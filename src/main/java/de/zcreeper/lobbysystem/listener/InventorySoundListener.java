@@ -19,8 +19,6 @@ public class InventorySoundListener implements Listener {
 
     @EventHandler
     public void onClose(InventoryCloseEvent event) {
-        // Nur wenn der Spieler selbst schließt - beim Wechsel zwischen Menüs oder nach
-        // einer Aktion (closeInventory) läuft schon ein eigener Sound
         if (event.getReason() != InventoryCloseEvent.Reason.PLAYER) return;
         if (!(event.getPlayer() instanceof Player player)) return;
         if (!isLobbyInventory(event.getInventory().getHolder())) return;

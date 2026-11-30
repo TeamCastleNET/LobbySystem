@@ -28,7 +28,6 @@ import java.util.concurrent.ThreadLocalRandom;
 
 public class CookieClickerListener implements Listener {
 
-    // Höchstens 20 Klicks pro Sekunde, damit Autoklicker nichts bringen
     private static final long CLICK_DELAY = 50L;
 
     private static final ItemStack COOKIE = new ItemStack(Material.COOKIE);

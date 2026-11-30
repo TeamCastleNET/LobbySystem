@@ -39,21 +39,14 @@ public class FriendService {
 
     private static final long INPUT_TIMEOUT = 30_000L;
 
-    // Freundeslisten fürs Scoreboard werden jede Minute neu geladen (Änderungen von anderen Servern)
     private static final long CACHE_REFRESH_INTERVAL = 20L * 60;
 
     private static final DateTimeFormatter DATE_FORMAT = DateTimeFormatter.ofPattern("dd.MM.yyyy").withZone(ZoneId.systemDefault());
 
-    // Spieler, die gerade einen Namen in den Chat schreiben sollen -> Ablaufzeitpunkt
     private static final Map<UUID, Long> awaitingName = new ConcurrentHashMap<>();
 
-    // Spieler -> UUIDs seiner Freunde, damit das Scoreboard nicht jede Sekunde die Datenbank fragt
     private static final Map<UUID, Set<UUID>> friendCache = new ConcurrentHashMap<>();
 
-    /*
-    Der Lobby-Server behält keine Spielerdaten von Offline-Spielern. Namen kommen deshalb aus der
-    lobby-Tabelle und Skins (Texturen) werden gemerkt, sobald jemand joint, oder bei Mojang nachgeladen.
-     */
     private static final Map<UUID, String> names = new ConcurrentHashMap<>();
     private static final Map<UUID, PlayerProfile> profiles = new ConcurrentHashMap<>();
     private static final Set<UUID> pendingProfiles = ConcurrentHashMap.newKeySet();
@@ -96,11 +89,6 @@ public class FriendService {
     public record Overview(List<Friend> friends, List<FriendRequest> incoming, List<FriendRequest> outgoing) {
     }
 
-    /*
-    Öffnen der Menüs - die Daten kommen asynchron aus der TeamCastleAPI,
-    das Menü öffnet sich, sobald sie da sind.
-     */
-
     public static void openOverview(Player player, int page) {
         UUID uuid = player.getUniqueId();
 
@@ -114,7 +102,6 @@ public class FriendService {
 
         friends.thenAccept(list -> updateCache(uuid, list));
 
-        // Erst beim Proxy nachfragen, wo die Freunde gerade sind - danach sortieren und öffnen
         sync(player, overview, data -> queryServers(player, data.friends(), () -> {
             if (!player.isOnline()) return;
 
@@ -137,10 +124,6 @@ public class FriendService {
             loadMissingSkins(player, otherPlayers(list, incoming));
         });
     }
-
-    /*
-    Freund hinzufügen - der Name wird im Chat abgefragt
-     */
 
     public static void requestNameInput(Player player) {
         player.closeInventory();
@@ -186,7 +169,6 @@ public class FriendService {
             return;
         }
 
-        // Spieler auf anderen Servern des Netzwerks findet die Lobby über die lobby-Tabelle
         sync(player, DatabaseManager.findUuidByName(name), uuid -> {
             if (uuid.isEmpty()) {
                 deny(player, "§cDer Spieler §e" + name + " §cwurde nicht gefunden.");
@@ -218,10 +200,6 @@ public class FriendService {
             }
         });
     }
-
-    /*
-    Anfragen bearbeiten
-     */
 
     public static void accept(Player player, UUID sender) {
         String name = getName(sender);
@@ -283,10 +261,6 @@ public class FriendService {
         });
     }
 
-    /*
-    Zum Server eines Freundes springen. Innerhalb der Lobby gibt es keinen Teleport.
-    Vorher wird der Server noch einmal frisch abgefragt, falls der Freund inzwischen gewechselt hat.
-     */
     public static void jumpTo(Player player, UUID friend) {
         String name = getName(friend);
 
@@ -325,10 +299,6 @@ public class FriendService {
         loadMissingSkins(player, List.of(friend.uuid()));
     }
 
-    /*
-    Beim Join auf offene Anfragen hinweisen
-     */
-
     public static void handleJoin(Player player) {
         rememberProfile(player);
         friendCache.put(player.getUniqueId(), Set.of());
@@ -347,10 +317,6 @@ public class FriendService {
         friendCache.remove(player.getUniqueId());
     }
 
-    /*
-    Hilfsmethoden
-     */
-
     public static String getName(UUID uuid) {
         Player online = Bukkit.getPlayer(uuid);
 
@@ -365,7 +331,6 @@ public class FriendService {
         return offline == null ? "Unbekannt" : offline;
     }
 
-    // Profil für Köpfe im GUI - mit Skin, sobald er bekannt ist
     public static PlayerProfile getProfile(UUID uuid) {
         Player online = Bukkit.getPlayer(uuid);
 
@@ -384,7 +349,6 @@ public class FriendService {
         return Bukkit.getPlayer(uuid) != null;
     }
 
-    // Server auf dem Proxy, auf dem der Freund gerade ist - null, wenn er in der Lobby oder offline ist
     public static String getServer(UUID uuid) {
         if (isInLobby(uuid)) return null;
 
@@ -401,7 +365,6 @@ public class FriendService {
         return server == null ? "§7● Offline" : "§e● Auf " + ServerConnector.getDisplayName(server);
     }
 
-    // Farbe des Namens: grün in der Lobby, gelb auf einem anderen Server, grau offline
     public static String getNameColor(UUID uuid) {
         if (isInLobby(uuid)) return "§a";
 
@@ -431,7 +394,6 @@ public class FriendService {
 
         return DatabaseManager.loadNames(missing)
                 .thenAccept(names::putAll)
-                // Wer noch nie in der Lobby war, steht nicht in der Tabelle - dann fragen wir Mojang (eigener Thread, blockiert)
                 .thenRunAsync(() -> {
                     for (UUID uuid : missing) {
                         if (names.containsKey(uuid)) continue;
@@ -450,10 +412,6 @@ public class FriendService {
                 });
     }
 
-    /*
-    Fehlende Skins bei Mojang nachladen (blockiert, deshalb asynchron) und danach die Köpfe
-    im offenen Menü austauschen. Jeder Skin wird nur einmal pro Serverstart geladen.
-     */
     private static void loadMissingSkins(Player player, Collection<UUID> uuids) {
         Set<UUID> missing = new HashSet<>();
 
@@ -502,7 +460,6 @@ public class FriendService {
         }
     }
 
-    // Nur für Spieler, die gerade in der Lobby sind - für alle anderen gibt es keinen Eintrag
     private static void refreshCache(UUID uuid) {
         if (!friendCache.containsKey(uuid)) return;
 
@@ -510,11 +467,9 @@ public class FriendService {
     }
 
     private static void updateCache(UUID uuid, List<Friend> friends) {
-        // replace: Hat der Spieler die Lobby inzwischen verlassen, wird kein neuer Eintrag angelegt
         friendCache.replace(uuid, friends.stream().map(Friend::uuid).collect(Collectors.toUnmodifiableSet()));
     }
 
-    // Fragt für alle Freunde außerhalb der Lobby den Server ab und ruft danach den Callback auf
     private static void queryServers(Player player, List<Friend> friends, Runnable callback) {
         List<String> names = friends.stream()
                 .map(Friend::uuid)
@@ -526,7 +481,6 @@ public class FriendService {
         NetworkStatus.query(player, names, callback);
     }
 
-    // Reihenfolge: in der Lobby, auf einem anderen Server, offline - jeweils alphabetisch
     private static List<Friend> sortFriends(List<Friend> friends) {
         return friends.stream()
                 .sorted(Comparator.comparingInt((Friend friend) -> isInLobby(friend.uuid()) ? 0 : getServer(friend.uuid()) != null ? 1 : 2)
@@ -548,7 +502,6 @@ public class FriendService {
         player.sendMessage(LobbySystem.getPrefix() + message);
     }
 
-    // Ergebnis zurück auf den Main-Thread holen; ist der Spieler inzwischen weg, passiert nichts
     private static <T> void sync(Player player, CompletableFuture<T> future, Consumer<T> action) {
         future.whenComplete((result, error) -> Bukkit.getScheduler().runTask(LobbySystem.getInstance(), () -> {
             if (!player.isOnline()) return;

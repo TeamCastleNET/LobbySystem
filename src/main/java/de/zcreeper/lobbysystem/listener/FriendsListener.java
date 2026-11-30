@@ -57,7 +57,6 @@ public class FriendsListener implements Listener {
         if (holder instanceof FriendOptionsInventory inventory) handleOptionsClick(player, inventory, event.getSlot());
     }
 
-    // Chat-Eingabe für "Freund hinzufügen" abfangen, bevor die Nachricht im Chat landet
     @SuppressWarnings("deprecation")
     @EventHandler(priority = EventPriority.LOWEST)
     public void onChat(AsyncPlayerChatEvent event) {

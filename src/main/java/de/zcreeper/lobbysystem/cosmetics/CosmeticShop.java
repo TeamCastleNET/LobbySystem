@@ -16,7 +16,6 @@ import java.util.function.Consumer;
 
 public class CosmeticShop {
 
-    // Spieler, deren Kauf gerade in der Datenbank läuft - verhindert Doppelkäufe durch schnelles Klicken
     private static final Set<UUID> pending = ConcurrentHashMap.newKeySet();
 
     public static long getCoins(Player player) {
@@ -44,7 +43,6 @@ public class CosmeticShop {
         long price = cosmetic.getPrice();
         UUID uuid = player.getUniqueId();
 
-        // removeCoins zieht nur ab, wenn genug Coins da sind, und liefert dann true
         TeamCastleAPI.getCoinAPI().removeCoins(uuid, price).whenComplete((success, error) ->
                 Bukkit.getScheduler().runTask(LobbySystem.getInstance(), () -> {
                     pending.remove(uuid);
@@ -68,7 +66,6 @@ public class CosmeticShop {
                         return;
                     }
 
-                    // Spieler hat den Server verlassen, bevor der Kauf fertig war - Coins zurückgeben
                     if (!player.isOnline()) {
                         TeamCastleAPI.getCoinAPI().addCoins(uuid, price);
                         return;

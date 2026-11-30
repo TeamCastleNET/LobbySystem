@@ -136,7 +136,6 @@ public class CosmeticManager {
     public static void addOwned(Player player, Cosmetic cosmetic) {
         PlayerDataManager.get(player).addOwnedCosmetic(cosmetic);
 
-        // Käufe sofort speichern, nicht erst beim Verlassen
         PlayerDataManager.save(player);
     }
 

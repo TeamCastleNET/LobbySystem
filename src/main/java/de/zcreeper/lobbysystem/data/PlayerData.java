@@ -39,7 +39,6 @@ public class PlayerData {
         this.name = name;
     }
 
-    // true, wenn es für den Spieler noch keine Zeile in der Tabelle gab
     public boolean isNewPlayer() {
         return newPlayer;
     }
@@ -79,12 +78,6 @@ public class PlayerData {
     public void setDirty(boolean dirty) {
         this.dirty = dirty;
     }
-
-    /*
-    In der Datenbank als Text gespeichert:
-    cosmetics_owned    -> "trail:herzen,hat:krone"
-    cosmetics_selected -> "trail:herzen,hat:krone"
-     */
 
     public String serializeOwned() {
         return String.join(",", ownedCosmetics);

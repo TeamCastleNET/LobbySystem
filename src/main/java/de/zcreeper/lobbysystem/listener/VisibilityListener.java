@@ -18,8 +18,6 @@ import java.util.concurrent.ConcurrentHashMap;
 
 public class VisibilityListener implements Listener {
 
-    // Beim Klick auf einen Block schickt der Client zusätzlich ein Use-Item-Paket,
-    // dadurch kommt das Event direkt zweimal (RIGHT_CLICK_BLOCK + RIGHT_CLICK_AIR).
     private static final long TOGGLE_DELAY = 250L;
 
     private final Map<UUID, Long> lastToggles = new ConcurrentHashMap<>();

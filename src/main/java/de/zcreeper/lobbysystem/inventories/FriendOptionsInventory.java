@@ -40,7 +40,6 @@ public class FriendOptionsInventory implements InventoryHolder {
     private final Friend friend;
     private final Inventory inventory;
 
-    // Entfernen braucht einen zweiten Klick zur Bestätigung
     private boolean confirmRemove;
 
     public FriendOptionsInventory(Friend friend) {

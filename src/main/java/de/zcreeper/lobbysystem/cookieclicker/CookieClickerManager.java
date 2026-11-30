@@ -38,10 +38,8 @@ public class CookieClickerManager {
             + "§eLinksklick §8» §7Cookie sammeln\n"
             + "§eSneak + Linksklick §8» §7Dein Konto";
 
-    // Block-Key -> Position, zu der der Teleporter bringt
     private static final Map<String, Location> clickers = new LinkedHashMap<>();
 
-    // Spieler, deren Auszahlung gerade läuft - verhindert doppelte Auszahlungen durch schnelles Klicken
     private static final Set<UUID> pendingPayouts = ConcurrentHashMap.newKeySet();
 
     public static void load() {
@@ -131,11 +129,6 @@ public class CookieClickerManager {
         return getCookies(player) / getCookiesPerCoin();
     }
 
-    /*
-    Zahlt so viele Coins aus, wie die Cookies hergeben. Abgezogen werden nur die umgewandelten
-    Cookies, der Rest (weniger als ein Coin) bleibt stehen.
-    Die Cookies werden zuerst abgezogen und gespeichert - schlägt die Gutschrift fehl, gibt es sie zurück.
-     */
     public static void payout(Player player) {
         if (!PlayerDataManager.isLoaded(player)) {
             Sounds.error(player);
@@ -169,7 +162,6 @@ public class CookieClickerManager {
                     if (error != null) {
                         LobbySystem.getInstance().getLogger().warning("Cookie-Auszahlung für " + player.getName() + " fehlgeschlagen: " + error.getMessage());
 
-                        // Cookies zurückgeben - ist der Spieler schon weg, liegen die Daten nicht mehr im Cache
                         if (PlayerDataManager.isLoaded(player)) {
                             PlayerData current = PlayerDataManager.get(player);
                             current.setCookies(current.getCookies() + cookies);

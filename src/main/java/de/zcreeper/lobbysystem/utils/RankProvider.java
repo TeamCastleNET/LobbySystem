@@ -20,7 +20,6 @@ public class RankProvider {
 
         if (prefix == null) return DEFAULT_RANK;
 
-        // "&4Admin &8| " -> "&4Admin"
         String rank = ChatColor.translateAlternateColorCodes('&', prefix.replace("|", "")).trim();
 
         while (rank.endsWith("§")) rank = rank.substring(0, rank.length() - 1).trim();
@@ -35,9 +34,6 @@ public class RankProvider {
         return available;
     }
 
-    /*
-    Eigene Klasse, damit die LuckPerms-Klassen nur geladen werden, wenn LuckPerms auch installiert ist.
-     */
     private static class LuckPermsHook {
 
         private static String getPrefix(Player player) {

@@ -33,7 +33,6 @@ public class FriendRequestsInventory implements InventoryHolder {
 
     private final Inventory inventory;
     private final boolean incoming;
-    // Slot -> der andere Spieler der Anfrage (Absender bei eingehenden, Empfänger bei gesendeten)
     private final Map<Integer, UUID> requests = new HashMap<>();
 
     public FriendRequestsInventory(List<FriendRequest> list, boolean incoming) {

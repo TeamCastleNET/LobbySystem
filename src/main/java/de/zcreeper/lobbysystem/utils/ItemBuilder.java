@@ -30,14 +30,12 @@ public class ItemBuilder {
     private boolean andSymbol = true;
     private boolean unsafeStackSize = false;
 
-    /** Initalizes the ItemBuilder with {@link org.bukkit.Material} */
     public ItemBuilder(Material material) {
         if(material == null) material = Material.AIR;
         this.item = new ItemStack(material);
         this.material = material;
     }
 
-    /** Initalizes the ItemBuilder with {@link org.bukkit.Material} and Amount */
     public ItemBuilder(Material material, int amount) {
         if(material == null) material = Material.AIR;
         if(((amount > material.getMaxStackSize()) || (amount <= 0)) && (!unsafeStackSize)) amount = 1;
@@ -46,7 +44,6 @@ public class ItemBuilder {
         this.material = material;
     }
 
-    /** Initalizes the ItemBuilder with {@link org.bukkit.Material}, Amount and Displayname */
     public ItemBuilder(Material material, int amount, String displayname) {
         if(material == null) material = Material.AIR;
         Validate.notNull(displayname, "The Displayname is null.");
@@ -57,7 +54,6 @@ public class ItemBuilder {
         this.displayname = displayname;
     }
 
-    /** Initalizes the ItemBuilder with {@link org.bukkit.Material} and Displayname */
     public ItemBuilder(Material material, String displayname) {
         if(material == null) material = Material.AIR;
         Validate.notNull(displayname, "The Displayname is null.");
@@ -66,7 +62,6 @@ public class ItemBuilder {
         this.displayname = displayname;
     }
 
-    /** Initalizes the ItemBuilder with a {@link org.bukkit.inventory.ItemStack} */
     public ItemBuilder(ItemStack item) {
         Validate.notNull(item, "The Item is null.");
         this.item = item;
@@ -86,7 +81,6 @@ public class ItemBuilder {
             }
     }
 
-    /** Initalizes the ItemBuilder with a {@link org.bukkit.configuration.file.FileConfiguration} ItemStack in Path */
     public ItemBuilder(FileConfiguration cfg, String path) {
         this(cfg.getItemStack(path));
     }

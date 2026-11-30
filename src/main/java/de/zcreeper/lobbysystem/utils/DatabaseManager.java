@@ -25,15 +25,6 @@ import java.util.concurrent.TimeUnit;
 
 public class DatabaseManager {
 
-    /*
-    Features:
-
-    - erkennen wenn ein Spieler das erste mal joint + extra 500 Coins
-    - Coins, Spielzeit und Freunde aus den entsprechenden Datenbanken für das Scoreboard holen
-
-
-     */
-
     private static final String TABLE = "lobby";
 
     private static final String CREATE_TABLE = """
@@ -55,7 +46,6 @@ public class DatabaseManager {
 
     private static HikariDataSource dataSource;
 
-    // Ein einzelner Thread, damit Speichervorgänge eines Spielers immer in der richtigen Reihenfolge ankommen
     private static ExecutorService executor;
 
     public static boolean connect() {
@@ -102,7 +92,6 @@ public class DatabaseManager {
         }
     }
 
-    // Wartet, bis alle offenen Speichervorgänge durch sind. Danach wird direkt gespeichert.
     public static void awaitPending() {
         if (executor != null) {
             executor.shutdown();
@@ -122,7 +111,6 @@ public class DatabaseManager {
         return dataSource != null && !dataSource.isClosed();
     }
 
-    // Blockiert - nur außerhalb des Main-Threads aufrufen (z. B. im AsyncPlayerPreLoginEvent)
     public static PlayerData load(UUID uuid, String name) throws SQLException {
         try (Connection connection = dataSource.getConnection(); PreparedStatement statement = connection.prepareStatement(SELECT)) {
             statement.setString(1, uuid.toString());
@@ -142,11 +130,6 @@ public class DatabaseManager {
         }
     }
 
-    /*
-    Lädt über den Datenbank-Thread und wartet auf das Ergebnis. So kommt ein Speichervorgang vom
-    letzten Verlassen garantiert vorher an, auch wenn der Spieler sofort wieder joint.
-    Blockiert - nur außerhalb des Main-Threads aufrufen.
-     */
     public static PlayerData loadQueued(UUID uuid, String name) throws SQLException {
         try {
             return CompletableFuture.supplyAsync(() -> {
@@ -162,7 +145,6 @@ public class DatabaseManager {
         }
     }
 
-    // Blockiert - beim Abschalten des Servers oder auf dem Datenbank-Thread
     public static void save(PlayerData data) throws SQLException {
         try (Connection connection = dataSource.getConnection(); PreparedStatement statement = connection.prepareStatement(UPSERT)) {
             statement.setString(1, data.getUuid().toString());
@@ -174,7 +156,6 @@ public class DatabaseManager {
         }
     }
 
-    // Namen zu UUIDs aus der lobby-Tabelle. Unbekannte UUIDs fehlen in der Map.
     public static CompletableFuture<Map<UUID, String>> loadNames(Collection<UUID> uuids) {
         if (uuids.isEmpty() || executor == null) return CompletableFuture.completedFuture(Map.of());
 
@@ -200,7 +181,6 @@ public class DatabaseManager {
         }, executor);
     }
 
-    // Sucht die UUID zu einem Namen (Groß-/Kleinschreibung egal) unter allen Spielern, die schon in der Lobby waren
     public static CompletableFuture<Optional<UUID>> findUuidByName(String name) {
         if (executor == null) return CompletableFuture.completedFuture(Optional.empty());
 
@@ -221,7 +201,6 @@ public class DatabaseManager {
     }
 
     public static CompletableFuture<Void> saveAsync(PlayerData data) {
-        // Kopie, damit der Datenbank-Thread nicht liest, während der Main-Thread schreibt
         PlayerData snapshot = data.copy();
 
         data.setDirty(false);

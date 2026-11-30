@@ -24,7 +24,6 @@ public class ServerConnector {
         return true;
     }
 
-    // server = Name des Servers auf dem Proxy
     public static void connectToServer(Player player, String server) {
         ByteArrayDataOutput out = ByteStreams.newDataOutput();
         out.writeUTF("Connect");
@@ -33,7 +32,6 @@ public class ServerConnector {
         player.sendPluginMessage(LobbySystem.getInstance(), CHANNEL, out.toByteArray());
     }
 
-    // Spielmodi aus dem Teleporter bekommen ihren schönen Namen, alle anderen Server ihren Proxy-Namen
     public static String getDisplayName(String server) {
         if (server.equalsIgnoreCase(getServerName("gemrush"))) return "§aGemRush";
         if (server.equalsIgnoreCase(getServerName("lavabattle"))) return "§dLavaBattle";

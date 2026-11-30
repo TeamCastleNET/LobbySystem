@@ -48,7 +48,6 @@ public enum Gadget implements Cosmetic {
             Color.RED, Color.ORANGE, Color.YELLOW, Color.LIME, Color.AQUA, Color.BLUE, Color.FUCHSIA, Color.WHITE
     };
 
-    // {Tonhöhe auf dem Notenblock (0-24), Länge in Ticks} - "Alle meine Entchen"
     private static final int[][] MELODY = {
             {6, 4}, {8, 4}, {10, 4}, {11, 4}, {13, 8}, {13, 8},
             {15, 4}, {15, 4}, {15, 4}, {15, 4}, {13, 16},

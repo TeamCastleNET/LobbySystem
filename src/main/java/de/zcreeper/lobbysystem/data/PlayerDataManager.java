@@ -20,7 +20,6 @@ import java.util.concurrent.ConcurrentHashMap;
 
 public class PlayerDataManager {
 
-    // Alle 5 Minuten werden geänderte Daten (z. B. Cookies) gespeichert
     private static final long AUTOSAVE_INTERVAL = 20L * 60 * 5;
 
     private static final Map<UUID, PlayerData> cache = new ConcurrentHashMap<>();
@@ -31,7 +30,6 @@ public class PlayerDataManager {
         autosaveTask = Bukkit.getScheduler().runTaskTimer(LobbySystem.getInstance(), PlayerDataManager::saveDirty,
                 AUTOSAVE_INTERVAL, AUTOSAVE_INTERVAL);
 
-        // Nach einem Reload sind schon Spieler online
         for (Player player : Bukkit.getOnlinePlayers()) {
             try {
                 cache.put(player.getUniqueId(), DatabaseManager.load(player.getUniqueId(), player.getName()));
@@ -73,7 +71,6 @@ public class PlayerDataManager {
         }
     }
 
-    // Wurde der Login danach noch von einem anderen Plugin abgelehnt, brauchen wir die Daten nicht
     public static void handleLoginResult(AsyncPlayerPreLoginEvent event) {
         if (event.getLoginResult() != AsyncPlayerPreLoginEvent.Result.ALLOWED) cache.remove(event.getUniqueId());
     }
@@ -101,7 +98,6 @@ public class PlayerDataManager {
         return cache.containsKey(player.getUniqueId());
     }
 
-    // Gibt nie null zurück. Fehlen die Daten, gibt es leere Daten, die nicht gespeichert werden.
     public static PlayerData get(Player player) {
         PlayerData data = cache.get(player.getUniqueId());
 
@@ -122,10 +118,6 @@ public class PlayerDataManager {
         }
     }
 
-    /*
-    Vor der Datenbank lagen Cookies und Cosmetics im PersistentDataContainer des Spielers.
-    Beim ersten Join nach dem Update werden sie einmalig übernommen und danach gelöscht.
-     */
     private static void migrateLegacyData(Player player, PlayerData data) {
         PersistentDataContainer container = player.getPersistentDataContainer();
 

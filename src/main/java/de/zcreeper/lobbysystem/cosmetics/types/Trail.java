@@ -23,7 +23,6 @@ public enum Trail implements Cosmetic {
 
     NOTES("noten", "§eMusiknoten", Material.NOTE_BLOCK, "Jeder Schritt ein neuer Ton.",
             (player, location, tick) -> {
-                // Bei count 0 bestimmt offsetX die Farbe der Note
                 if (tick % 2 == 0) CosmeticEffects.particle(player, Particle.NOTE, location.add(0, 0.4, 0), 0, (tick % 24) / 24D, 0, 0, 1);
             }),
 
